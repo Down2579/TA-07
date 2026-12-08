@@ -11,7 +11,19 @@ class Conversation extends Model
     protected $fillable = [
         'user_id',
         'title',
+        'external_conversation_id',
+        'backend_version',
     ];
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'backend_version' => 'integer',
+        ];
+    }
 
     /**
      * Relasi: percakapan dimiliki oleh satu pengguna.

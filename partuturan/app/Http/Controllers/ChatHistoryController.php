@@ -2,61 +2,24 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Auth;
 
 class ChatHistoryController extends Controller
 {
-    // Menyimpan pesan dan balasan chatbot.
-    public function store(Request $request)
-    {
-        $validated = $request->validate([
-            'conversation_id' => ['nullable', 'integer'],
-            'message' => ['required', 'string'],
-            'reply' => ['required', 'string'],
-        ]);
-
-        // Mengambil percakapan milik pengguna.
-        if (!empty($validated['conversation_id'])) {
-            $conversation = Auth::user()
-                ->conversations()
-                ->findOrFail($validated['conversation_id']);
-        } else {
-            // Membuat percakapan baru.
-            $conversation = Auth::user()->conversations()->create([
-                'title' => mb_substr($validated['message'], 0, 50),
-            ]);
-        }
-
-        // Menyimpan pesan pengguna.
-        $conversation->messages()->create([
-            'role' => 'user',
-            'content' => $validated['message'],
-        ]);
-
-        // Menyimpan balasan chatbot.
-        $conversation->messages()->create([
-            'role' => 'assistant',
-            'content' => $validated['reply'],
-        ]);
-
-        return response()->json([
-            'success' => true,
-            'conversation_id' => $conversation->id,
-        ]);
-    }
-
     // Mengambil riwayat percakapan beserta seluruh pesannya.
-    public function index()
+    public function index(): JsonResponse
     {
         $conversations = Auth::user()
             ->conversations()
+            ->select(['id', 'user_id', 'title', 'created_at', 'updated_at'])
             ->with([
                 'messages' => function ($query) {
-                    $query->orderBy('id', 'asc');
-                }
+                    $query->select(['id', 'conversation_id', 'role', 'content', 'created_at'])
+                        ->orderBy('id', 'asc');
+                },
             ])
-            ->latest()
+            ->orderByDesc('updated_at')
             ->get();
 
         return response()->json([

@@ -35,4 +35,10 @@ return [
         ],
     ],
 
+    'tuturin' => [
+        'base_url' => env('TUTURIN_API_URL', 'http://127.0.0.1:8000'),
+        'service_token' => env('TUTURIN_SERVICE_TOKEN', ''),
+        'timeout' => (int) env('TUTURIN_API_TIMEOUT', 180),
+    ],
+
 ];

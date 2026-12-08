@@ -1,0 +1,56 @@
+﻿jenis_uji,id_target,judul_target,pertanyaan,retrieval_found,peringkat_target,jumlah_hasil_retrieval,id_hasil_retrieval,eligible_found,id_hasil_eligible,grounding_valid,alasan_grounding,status_audit
+DEFINISI_ENTRI,knowledge:PT001,Pengertian Tulang,Apa itu Tulang?,True,1,1,knowledge:PT001,True,knowledge:PT001,True,SUPPORTED_PASSAGE,LULUS
+DEFINISI_ENTRI,knowledge:PT002,Pengertian Nantulang,Apa itu Nantulang?,True,1,1,knowledge:PT002,True,knowledge:PT002,True,SUPPORTED_PASSAGE,LULUS
+DEFINISI_ENTRI,knowledge:PT003,Pengertian Bou,Apa itu Bou?,True,1,1,knowledge:PT003,True,knowledge:PT003,True,SUPPORTED_PASSAGE,LULUS
+DEFINISI_ENTRI,knowledge:PT004,Pengertian Amangboru,Apa itu Amangboru?,True,1,1,knowledge:PT004,True,knowledge:PT004,True,SUPPORTED_PASSAGE,LULUS
+DEFINISI_ENTRI,knowledge:PT005,Pengertian Namboru,Apa itu Namboru?,True,1,1,knowledge:PT005,True,knowledge:PT005,True,SUPPORTED_PASSAGE,LULUS
+DEFINISI_ENTRI,knowledge:PT006,Pengertian Amang,Apa itu Amang?,True,1,1,knowledge:PT006,True,knowledge:PT006,True,SUPPORTED_PASSAGE,LULUS
+DEFINISI_ENTRI,knowledge:PT007,Pengertian Inang,Apa itu Inang?,True,1,1,knowledge:PT007,True,knowledge:PT007,True,SUPPORTED_PASSAGE,LULUS
+DEFINISI_ENTRI,knowledge:PT008,Pengertian Oppung,Apa itu Oppung?,True,1,1,knowledge:PT008,True,knowledge:PT008,True,SUPPORTED_PASSAGE,LULUS
+DEFINISI_ENTRI,knowledge:PT009,Pengertian Ito atau Iboto,Apa itu Ito atau Iboto?,True,1,1,knowledge:PT009,True,knowledge:PT009,True,SUPPORTED_PASSAGE,LULUS
+DEFINISI_ENTRI,knowledge:PT010,Pengertian Lae,Apa itu Lae?,True,1,1,knowledge:PT010,True,knowledge:PT010,True,SUPPORTED_PASSAGE,LULUS
+DEFINISI_ENTRI,knowledge:PT011,Pengertian Hula-hula,Apa itu Hula-hula?,True,1,1,knowledge:PT011,True,knowledge:PT011,True,SUPPORTED_PASSAGE,LULUS
+DEFINISI_ENTRI,knowledge:PT012,Pengertian Dongan Tubu,Apa itu Dongan Tubu?,True,1,1,knowledge:PT012,True,knowledge:PT012,True,SUPPORTED_PASSAGE,LULUS
+DEFINISI_ENTRI,knowledge:PT013,Pengertian Boru,Apa itu Boru?,True,1,1,knowledge:PT013,True,knowledge:PT013,True,SUPPORTED_PASSAGE,LULUS
+DEFINISI_ENTRI,knowledge:PT014,Pengertian Bere,Apa itu Bere?,True,1,1,knowledge:PT014,True,knowledge:PT014,True,SUPPORTED_PASSAGE,LULUS
+DEFINISI_ENTRI,knowledge:PT015,Pengertian Pariban,Apa itu Pariban?,True,1,1,knowledge:PT015,True,knowledge:PT015,True,SUPPORTED_PASSAGE,LULUS
+DEFINISI_ENTRI,knowledge:PT016,Pengertian Partuturan,Apa itu Partuturan?,True,1,1,knowledge:PT016,True,knowledge:PT016,True,SUPPORTED_PASSAGE,LULUS
+DEFINISI_ENTRI,knowledge:PT017,Pengertian Angkang,Apa itu Angkang?,True,1,1,knowledge:PT017,True,knowledge:PT017,True,SUPPORTED_PASSAGE,LULUS
+DEFINISI_ENTRI,knowledge:PT018,Kedudukan dan Fungsi Tiga Unsur Dalihan Na Tolu,Apa kedudukan dan fungsi tiga unsur Dalihan Na Tolu?,True,1,1,knowledge:PT018,True,knowledge:PT018,True,SUPPORTED_PT018_ROLE_DOCUMENT,LULUS
+DEFINISI_ENTRI,knowledge:PT019,Pengertian Tarombo Batak Toba,Apa itu Tarombo Batak Toba?,True,1,1,knowledge:PT019,True,knowledge:PT019,True,SUPPORTED_PASSAGE,LULUS
+DEFINISI_ENTRI,knowledge:PT020,Pengertian Martarombo,Apa itu Martarombo?,True,1,1,knowledge:PT020,True,knowledge:PT020,True,SUPPORTED_PASSAGE,LULUS
+DEFINISI_ENTRI,knowledge:PT021,Pengertian Marga Batak Toba,Apa itu Marga Batak Toba?,True,1,1,knowledge:PT021,True,knowledge:PT021,True,SUPPORTED_PASSAGE,LULUS
+DEFINISI_ENTRI,knowledge:PT022,Pengertian Anggi,Apa itu Anggi?,True,1,1,knowledge:PT022,True,knowledge:PT022,True,SUPPORTED_PASSAGE,LULUS
+DEFINISI_ENTRI,knowledge:PT023,Pengertian Angkang Boru,Apa itu Angkang Boru?,True,1,1,knowledge:PT023,True,knowledge:PT023,True,SUPPORTED_PASSAGE,LULUS
+DEFINISI_ENTRI,knowledge:PT024,Pengertian Anggi Boru,Apa itu Anggi Boru?,True,1,1,knowledge:PT024,True,knowledge:PT024,True,SUPPORTED_PASSAGE,LULUS
+DEFINISI_ENTRI,knowledge:PT025,Angkang Baoa,Apa itu Angkang Baoa?,True,1,1,knowledge:PT025,True,knowledge:PT025,True,SUPPORTED_PASSAGE,LULUS
+DEFINISI_ENTRI,knowledge:PT026,Anggi Baoa,Apa itu Anggi Baoa?,True,1,1,knowledge:PT026,True,knowledge:PT026,True,SUPPORTED_PASSAGE,LULUS
+DEFINISI_ENTRI,knowledge:PT027,Pengertian Bapa Tua,Apa itu Bapa Tua?,True,1,1,knowledge:PT027,True,knowledge:PT027,True,SUPPORTED_PASSAGE,LULUS
+DEFINISI_ENTRI,knowledge:PT028,Pengertian Bapa Uda,Apa itu Bapa Uda?,True,1,1,knowledge:PT028,True,knowledge:PT028,True,SUPPORTED_PASSAGE,LULUS
+DEFINISI_ENTRI,knowledge:PT029,Pengertian Inang Tua,Apa itu Inang Tua?,True,1,1,knowledge:PT029,True,knowledge:PT029,True,SUPPORTED_PASSAGE,LULUS
+DEFINISI_ENTRI,knowledge:PT030,Pengertian Inang Uda,Apa itu Inang Uda?,True,1,1,knowledge:PT030,True,knowledge:PT030,True,SUPPORTED_PASSAGE,LULUS
+DEFINISI_ENTRI,knowledge:PT031,Pengertian Simatua Doli,Apa itu Simatua Doli?,True,1,1,knowledge:PT031,True,knowledge:PT031,True,SUPPORTED_PASSAGE,LULUS
+DEFINISI_ENTRI,knowledge:PT032,Pengertian Simatua Boru,Apa itu Simatua Boru?,True,1,1,knowledge:PT032,True,knowledge:PT032,True,SUPPORTED_PASSAGE,LULUS
+DEFINISI_ENTRI,knowledge:PT033,Pengertian Eda,Apa itu Eda?,True,1,1,knowledge:PT033,True,knowledge:PT033,True,SUPPORTED_PASSAGE,LULUS
+DEFINISI_ENTRI,knowledge:PT034,Pengertian Tunggane,Apa itu Tunggane?,True,1,1,knowledge:PT034,True,knowledge:PT034,True,SUPPORTED_PASSAGE,LULUS
+DEFINISI_ENTRI,knowledge:PT035,Pengertian Tunggane Lae,Apa itu Tunggane Lae?,True,1,1,knowledge:PT035,True,knowledge:PT035,True,SUPPORTED_PASSAGE,LULUS
+DEFINISI_ENTRI,knowledge:PT036,Pengertian Amang Bao,Apa itu Amang Bao?,True,1,1,knowledge:PT036,True,knowledge:PT036,True,SUPPORTED_PASSAGE,LULUS
+DEFINISI_ENTRI,knowledge:PT037,Pengertian Parumaen,Apa itu Parumaen?,True,1,1,knowledge:PT037,True,knowledge:PT037,True,SUPPORTED_PASSAGE,LULUS
+DEFINISI_ENTRI,knowledge:PT038,Pengertian Hela,Apa itu Hela?,True,1,1,knowledge:PT038,True,knowledge:PT038,True,SUPPORTED_PASSAGE,LULUS
+DEFINISI_ENTRI,knowledge:PT039,Pengertian Ibebere,Apa itu Ibebere?,True,1,1,knowledge:PT039,True,knowledge:PT039,True,SUPPORTED_PASSAGE,LULUS
+DEFINISI_ENTRI,knowledge:PT040,Pengertian Pahompu,Apa itu Pahompu?,True,1,1,knowledge:PT040,True,knowledge:PT040,True,SUPPORTED_PASSAGE,LULUS
+DEFINISI_ENTRI,knowledge:PT041,Pengertian Pahompu Baoa,Apa itu Pahompu Baoa?,True,1,1,knowledge:PT041,True,knowledge:PT041,True,SUPPORTED_PASSAGE,LULUS
+DEFINISI_ENTRI,knowledge:PT042,Pengertian Pahompu Boru,Apa itu Pahompu Boru?,True,1,1,knowledge:PT042,True,knowledge:PT042,True,SUPPORTED_PASSAGE,LULUS
+DEFINISI_ENTRI,knowledge:PT043,Pengertian Tante,Apa itu Tante?,True,1,1,knowledge:PT043,True,knowledge:PT043,True,SUPPORTED_PASSAGE,LULUS
+DEFINISI_ENTRI,knowledge:PT044,Pengertian Opung Doli,Apa itu Opung Doli?,True,1,1,knowledge:PT044,True,knowledge:PT044,True,SUPPORTED_PASSAGE,LULUS
+DEFINISI_ENTRI,knowledge:PT045,Pengertian Opung Boru,Apa itu Opung Boru?,True,1,1,knowledge:PT045,True,knowledge:PT045,True,SUPPORTED_PASSAGE,LULUS
+DEFINISI_ENTRI,knowledge:PT046,Pengertian Opung Suhut,Apa itu Opung Suhut?,True,1,1,knowledge:PT046,True,knowledge:PT046,True,SUPPORTED_PASSAGE,LULUS
+DEFINISI_ENTRI,knowledge:PT047,Pengertian Opung Bao,Apa itu Opung Bao?,True,1,1,knowledge:PT047,True,knowledge:PT047,True,SUPPORTED_PASSAGE,LULUS
+DEFINISI_ENTRI,knowledge:PT048,Pengertian Angkang Mangulak,Apa itu Angkang Mangulak?,True,1,1,knowledge:PT048,True,knowledge:PT048,True,SUPPORTED_PASSAGE,LULUS
+DEFINISI_ENTRI,knowledge:PT049,Pengertian Ito Mangulak,Apa itu Ito Mangulak?,True,1,1,knowledge:PT049,True,knowledge:PT049,True,SUPPORTED_PASSAGE,LULUS
+DEFINISI_ENTRI,knowledge:PT050,Pengertian Anak,Apa yang dimaksud dengan istilah Anak dalam hubungan kekerabatan Batak Toba?,True,1,1,knowledge:PT050,True,knowledge:PT050,True,SUPPORTED_PASSAGE,LULUS
+DEFINISI_ENTRI,knowledge:PT051,Pengertian Paraman,Apa itu Paraman?,True,1,1,knowledge:PT051,True,knowledge:PT051,True,SUPPORTED_PASSAGE,LULUS
+DEFINISI_ENTRI,knowledge:PT052,Pengertian Maen,Apa itu Maen?,True,1,1,knowledge:PT052,True,knowledge:PT052,True,SUPPORTED_PASSAGE,LULUS
+DEFINISI_ENTRI,knowledge:PT053,Pengertian Inang Bao,Apa itu Inang Bao?,True,1,1,knowledge:PT053,True,knowledge:PT053,True,SUPPORTED_PASSAGE,LULUS
+DEFINISI_ENTRI,knowledge:PT054,Pengertian Ripe,Apa itu Ripe?,True,1,1,knowledge:PT054,True,knowledge:PT054,True,SUPPORTED_PASSAGE,LULUS
+DAFTAR_DALIHAN,PT011 | PT012 | PT013,Hula-hula | Dongan Tubu | Boru,Apa saja unsur Dalihan Na Tolu?,True,,3,knowledge:PT011 | knowledge:PT012 | knowledge:PT013,,,True,SUPPORTED_THREE_DALIHAN_DOCUMENTS,LULUS
