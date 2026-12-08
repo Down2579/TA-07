@@ -1,0 +1,9 @@
+﻿target,pertanyaan,id_hasil,peringkat_target,target_ditemukan,target_pertama
+PT009,Apa arti Ito atau Iboto dalam Partuturan Batak Toba?,PT009,1,True,True
+PT010,Apa arti Lae dalam hubungan kekerabatan Batak Toba?,PT010,1,True,True
+PT024,Apa sebutan untuk adik perempuan dalam Partuturan Batak Toba?,"PT022, PT024",2,True,False
+PT024,Apa sebutan untuk istri dari adik laki-laki dalam Partuturan Batak Toba?,PT024,1,True,True
+PT034,Apa sebutan untuk saudara laki-laki dari istri saya?,PT034,1,True,True
+PT034,Apakah suami perempuan yang dipanggil Ito disebut Tunggane?,"PT034, PT009",1,True,True
+PT035,Apa itu Tunggane Lae?,PT035,1,True,True
+PT035,Apa arti Tunggane Lae dalam adat Batak Toba?,PT035,1,True,True

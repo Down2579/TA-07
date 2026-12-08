@@ -985,6 +985,78 @@
       border-top-right-radius: 6px;
     }
 
+    .bubble .msg-error {
+      color: #9e1c2b;
+      font-weight: 500;
+    }
+
+    /* Tombol klarifikasi dari backend */
+
+    .clarification-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--line);
+    }
+
+    .clarification-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+      width: 100%;
+      text-align: left;
+      padding: 9px 12px;
+      border-radius: 11px;
+      border: 1px solid var(--line);
+      background: var(--cream);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 600;
+      transition: background .15s, border-color .15s, transform .15s;
+    }
+
+    .clarification-btn:hover:not(:disabled) {
+      background: var(--cream-2);
+      border-color: var(--maroon-l);
+      transform: translateY(-1px);
+    }
+
+    .clarification-btn:disabled {
+      opacity: .6;
+      cursor: default;
+    }
+
+    .clarification-btn small {
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    .clarification-cancel {
+      align-self: flex-start;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      transition: background .15s, color .15s;
+    }
+
+    .clarification-cancel:hover:not(:disabled) {
+      background: var(--cream-2);
+      color: var(--maroon);
+    }
+
+    .clarification-cancel:disabled {
+      opacity: .6;
+      cursor: default;
+    }
+
     /* Animasi mengetik */
 
     .dots {
@@ -2168,15 +2240,36 @@ $('#mic').addEventListener('click', function () {
 
 
 /* ============================================================
-   8. CHAT DUMMY
+   8. HELPER PESAN & INTEGRASI BACKEND
 ============================================================ */
 
+const userAvatarInitial = @json(
+    auth()->check()
+        ? mb_strtoupper(mb_substr(auth()->user()->name, 0, 1))
+        : 'T'
+);
+
 function esc(value) {
-    return value.replace(/[&<>]/g, character => ({
+    return String(value ?? '').replace(/[&<>"']/g, character => ({
         '&': '&amp;',
         '<': '&lt;',
-        '>': '&gt;'
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
     })[character]);
+}
+
+function formatAnswerHtml(text) {
+    const cleaned = String(text ?? '').trim();
+
+    if (!cleaned) {
+        return '<p>Maaf, belum ada jawaban yang dapat ditampilkan.</p>';
+    }
+
+    return cleaned
+        .split(/\n{2,}/)
+        .map(paragraph => `<p>${esc(paragraph).replace(/\n/g, '<br>')}</p>`)
+        .join('');
 }
 
 function add(role, html) {
@@ -2197,7 +2290,7 @@ function add(role, html) {
                             <use href="#tuturin-logo" />
                         </svg>
                     `
-                    : 'A'
+                    : esc(userAvatarInitial)
             }
         </div>
 
@@ -2210,163 +2303,80 @@ function add(role, html) {
     return element;
 }
 
-
-/* ============================================================
-   9. DATABASE DUMMY CHATBOT
-   Mengatur pertanyaan dan jawaban chatbot TuturIn.
-============================================================ */
-
-const dummyData = [
-
-    /* ------------------------------------------------------------
-       DUMMY 1: TAMBUNAN DAN MANURUNG
-    ------------------------------------------------------------ */
-
-    {
-        id: 1,
-
-        keywords: [
-            'tambunan',
-            'manurung',
-            'tulang'
-        ],
-
-        answer: `
-            <p>
-                Dalam adat Batak Toba, sebutan <strong>Tulang</strong> digunakan untuk memanggil saudara laki-laki dari ibu, baik abang maupun adik ibu. Jadi, seseorang bermarga Tambunan dapat memanggil orang bermarga Manurung dengan sebutan Tulang apabila orang Manurung tersebut merupakan saudara laki-laki dari ibunya.
-            </p>
-
-            <p>
-                Panggilan ini bukan ditentukan hanya berdasarkan perbedaan atau kesamaan marga, tetapi berdasarkan hubungan kekerabatan dalam keluarga.
-            </p>
-
-            <p><strong>Contohnya:</strong></p>
-
-            <ul>
-                <li>Ibu seseorang bermarga Tambunan.</li>
-                <li>Saudara laki-laki dari ibunya bermarga Manurung.</li>
-                <li>Maka, orang tersebut memanggil saudara laki-laki ibunya dengan sebutan Tulang.</li>
-            </ul>
-
-            <p>
-                <strong>Intinya:</strong> Sebutan Tulang ditentukan berdasarkan hubungan saudara laki-laki dari pihak ibu, bukan semata-mata berdasarkan marganya.
-            </p>
-        `
-    },
-
-
-    /* ------------------------------------------------------------
-       DUMMY 2: DALIHAN NA TOLU
-    ------------------------------------------------------------ */
-
-    {
-        id: 2,
-
-        keywords: [
-            'hula-hula',
-            'boru',
-            'dongan tubu',
-            'dalihan na tolu'
-        ],
-
-        answer: `
-            <p>Ketiga istilah tersebut merupakan bagian penting dalam konsep <strong>Dalihan Na Tolu</strong>, yaitu sistem kekerabatan yang menjadi dasar hubungan sosial dan adat masyarakat Batak Toba.</p>
-
-            <ul>
-                <li><strong>Hula-hula:</strong> Keluarga dari pihak istri, khususnya pihak laki-laki dari keluarga asal istri. Dalam adat Batak Toba, hula-hula dihormati karena dianggap sebagai sumber berkat bagi pihak boru.</li>
-
-                <li><strong>Boru:</strong> Pihak keluarga yang menerima perempuan untuk dijadikan istri. Dalam hubungan adat, pihak boru memiliki tanggung jawab membantu dan melayani hula-hula dalam pelaksanaan kegiatan adat.</li>
-
-                <li><strong>Dongan Tubu:</strong> Orang-orang yang memiliki hubungan satu marga atau satu garis keturunan. Mereka berkedudukan sebagai saudara dan harus saling menghormati serta menjaga hubungan kekeluargaan.</li>
-            </ul>
-
-            <p><strong>Contohnya:</strong> Ketika sebuah keluarga Manurung menikahkan anak laki-lakinya dengan perempuan bermarga Sihombing:</p>
-
-            <ul>
-                <li>Keluarga Sihombing menjadi pihak Hula-hula.</li>
-                <li>Keluarga Manurung menjadi pihak Boru.</li>
-                <li>Sesama keluarga yang memiliki hubungan semarga Manurung menjadi Dongan Tubu.</li>
-            </ul>
-
-            <p><strong>Intinya:</strong> Dalihan Na Tolu mengatur bagaimana seseorang harus bersikap dan menjalankan tanggung jawab terhadap pihak keluarga lainnya dalam kehidupan adat Batak Toba.</p>
-        `
-    },
-
-
-    /* ------------------------------------------------------------
-       DUMMY 3: PARTUTURAN DAN MARGA
-    ------------------------------------------------------------ */
-
-    {
-        id: 3,
-
-        keywords: [
-            'partuturan',
-            'marga',
-            'panggilan kekerabatan'
-        ],
-
-        answer: `
-            <p>Menentukan partuturan seseorang tidak cukup hanya dengan mengetahui marganya. Kita juga perlu mengetahui hubungan keluarga antara kedua orang tersebut, misalnya melalui ayah, ibu, kakek, nenek, atau hubungan perkawinan.</p>
-
-            <p>Hal ini karena satu marga bisa memiliki hubungan partuturan yang berbeda tergantung dari posisi hubungan keluarganya.</p>
-
-            <p><strong>Contohnya:</strong></p>
-
-            <ul>
-                <li><strong>Tulang:</strong> Saudara laki-laki dari ibu.</li>
-                <li><strong>Namboru:</strong> Saudara perempuan dari ayah.</li>
-                <li><strong>Amang Uda:</strong> Adik laki-laki dari ayah.</li>
-                <li><strong>Amang Tua:</strong> Abang laki-laki dari ayah.</li>
-                <li><strong>Bere:</strong> Anak dari saudara perempuan.</li>
-                <li><strong>Ito:</strong> Sebutan untuk saudara laki-laki atau perempuan, dengan penggunaan yang bergantung pada jenis kelamin dan hubungan kekerabatan.</li>
-            </ul>
-
-            <p>Misalnya, seseorang bermarga Manurung belum tentu menjadi Tulang bagi semua orang bermarga Tambunan. Hubungan Tulang baru dapat ditentukan apabila orang Manurung tersebut merupakan saudara laki-laki dari ibu orang Tambunan yang dimaksud.</p>
-
-            <p><strong>Intinya:</strong> Untuk menentukan partuturan secara tepat, kita harus memahami hubungan silsilah keluarga, jenis kelamin, dan posisi kekerabatan, bukan hanya melihat kesamaan atau perbedaan marga.</p>
-        `
+function renderClarification(bubble, clarification) {
+    if (!clarification || !clarification.required) {
+        return;
     }
 
-];
+    const options = Array.isArray(clarification.options)
+        ? clarification.options
+        : [];
 
+    if (options.length === 0 && !clarification.cancel_supported) {
+        return;
+    }
 
-/* ============================================================
-   10. PENCARIAN JAWABAN DUMMY
-   Mencocokkan pertanyaan pengguna dengan database dummy.
-============================================================ */
+    const container = document.createElement('div');
+    container.className = 'clarification-actions';
 
-function cariJawabanDummy(question) {
+    const disableAllButtons = () => {
+        container.querySelectorAll('button').forEach(btn => {
+            btn.disabled = true;
+        });
+    };
 
-    const normalizedQuestion = question.toLowerCase();
-
-    let bestMatch = null;
-    let highestScore = 0;
-
-    dummyData.forEach(item => {
-
-        const score = item.keywords.filter(keyword =>
-            normalizedQuestion.includes(keyword)
-        ).length;
-
-        if (score > highestScore) {
-            highestScore = score;
-            bestMatch = item;
+    options.forEach(option => {
+        if (option.choice === null || option.choice === undefined) {
+            return;
         }
 
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'clarification-btn';
+
+        const metaParts = [option.marga, option.gender, option.generasi]
+            .filter(item => item && item !== 'Tidak diketahui');
+        const metaText = metaParts.length > 0
+            ? metaParts.join(' · ')
+            : 'Pilih kandidat ini';
+
+        button.innerHTML = `
+            <span>${esc(String(option.choice))}. ${esc(option.name || 'Kandidat')}</span>
+            <small>${esc(metaText)}</small>
+        `;
+
+        button.addEventListener('click', () => {
+            if (isSending) return;
+            disableAllButtons();
+            sendMessage(String(option.choice));
+        });
+
+        container.appendChild(button);
     });
 
-    // Minimal harus cocok dengan dua kata kunci.
-    if (highestScore < 2) {
-        return null;
+    if (clarification.cancel_supported) {
+        const cancelBtn = document.createElement('button');
+        cancelBtn.type = 'button';
+        cancelBtn.className = 'clarification-cancel';
+        cancelBtn.textContent = 'Batalkan klarifikasi';
+
+        cancelBtn.addEventListener('click', () => {
+            if (isSending) return;
+            disableAllButtons();
+            sendMessage('batal');
+        });
+
+        container.appendChild(cancelBtn);
     }
 
-    return bestMatch;
+    if (container.children.length > 0) {
+        bubble.appendChild(container);
+    }
 }
 
 
 /* ============================================================
-   11. FUNGSI KIRIM PESAN DAN RIWAYAT PERCAKAPAN
+   9. FUNGSI KIRIM PESAN DAN RIWAYAT PERCAKAPAN
 ============================================================ */
 
 // Status login pengguna.
@@ -2375,8 +2385,11 @@ const isAuthenticated = @json(auth()->check());
 // Penanda bahwa pengguna baru saja berhasil login.
 const startNewChat = @json(session('start_new_chat', false));
 
-// Alamat route penyimpanan riwayat.
-const chatHistoryUrl = @json(route('chat.history.store'));
+// Alamat endpoint backend chatbot Laravel.
+const chatSendUrl = @json(route('chat.send'));
+
+// Alamat endpoint reset sesi tamu.
+const chatResetUrl = @json(route('chat.reset'));
 
 // Alamat route untuk mengambil riwayat percakapan.
 const chatHistoryIndexUrl = @json(route('chat.history.index'));
@@ -2391,23 +2404,29 @@ const csrfToken = @json(csrf_token());
 const activeConversationStorageKey =
     'tuturin_active_conversation_' + @json(session()->getId());
 
-// ID percakapan yang sedang aktif.
+// ID percakapan yang sedang aktif (khusus user login).
 let conversationId = null;
 
-// Menyimpan seluruh timeout jawaban yang masih berjalan.
-const typingTimeouts = new Set();
+// Penanda tamu memulai percakapan baru.
+let guestNewConversation = false;
+
+// Mencegah pengiriman ganda saat request masih diproses.
+let isSending = false;
 
 // Menyimpan data riwayat percakapan yang berhasil diambil.
 let cachedConversations = [];
 
 
-// Menghentikan seluruh proses animasi mengetik yang masih berjalan.
-function clearTypingTimeouts() {
-    typingTimeouts.forEach(timeoutId => {
-        clearTimeout(timeoutId);
-    });
+// Menandai item riwayat yang sedang aktif di sidebar.
+function highlightActiveConversation() {
+    if (!historyList) return;
 
-    typingTimeouts.clear();
+    historyList.querySelectorAll('.history-item').forEach(item => {
+        const isCurrent =
+            conversationId !== null &&
+            item.dataset.conversationId === String(conversationId);
+        item.classList.toggle('active', isCurrent);
+    });
 }
 
 
@@ -2416,18 +2435,15 @@ function openConversation(conversation) {
 
     if (!conversation) return;
 
-    // Hentikan animasi mengetik sebelumnya.
-    clearTypingTimeouts();
-
     // Atur ID percakapan yang sedang aktif.
     conversationId = conversation.id;
 
     // Simpan ID percakapan terakhir.
     if (isAuthenticated) {
         sessionStorage.setItem(
-    activeConversationStorageKey,
-    String(conversation.id)
-);
+            activeConversationStorageKey,
+            String(conversation.id)
+        );
     }
 
     // Bersihkan pesan yang sedang ditampilkan.
@@ -2438,7 +2454,7 @@ function openConversation(conversation) {
     stage.classList.add('has-chat');
     box.classList.add('show');
 
-    // Tampilkan seluruh pesan dari database.
+    // Tampilkan seluruh pesan dari database dengan aman.
     conversation.messages.forEach(message => {
 
         if (message.role === 'user') {
@@ -2446,10 +2462,12 @@ function openConversation(conversation) {
         }
 
         if (message.role === 'assistant') {
-            add('bot', message.content);
+            add('bot', formatAnswerHtml(message.content));
         }
 
     });
+
+    highlightActiveConversation();
 
     // Gulir ke pesan paling bawah.
     box.scrollTop = box.scrollHeight;
@@ -2525,6 +2543,7 @@ async function loadChatHistory(restoreConversation = true) {
         `).join('');
 
         renderIcons();
+        highlightActiveConversation();
 
         // Jangan memulihkan percakapan jika hanya memperbarui sidebar.
         if (!restoreConversation) {
@@ -2532,26 +2551,26 @@ async function loadChatHistory(restoreConversation = true) {
         }
 
         // Ambil ID percakapan terakhir yang tersimpan.
-const lastConversationId = sessionStorage.getItem(
-    activeConversationStorageKey
-);
+        const lastConversationId = sessionStorage.getItem(
+            activeConversationStorageKey
+        );
 
-// Jika pengguna sedang berada di percakapan baru,
-// jangan membuka percakapan lama.
-if (lastConversationId === 'new') {
-    return;
-}
+        // Jika pengguna sedang berada di percakapan baru,
+        // jangan membuka percakapan lama.
+        if (lastConversationId === 'new') {
+            return;
+        }
 
-// Cari percakapan berdasarkan ID yang tersimpan.
-const lastConversation = cachedConversations.find(conversation =>
-    String(conversation.id) === lastConversationId
-);
+        // Cari percakapan berdasarkan ID yang tersimpan.
+        const lastConversation = cachedConversations.find(conversation =>
+            String(conversation.id) === lastConversationId
+        );
 
-// Buka hanya percakapan yang sebelumnya sedang dipilih.
-// Jika ID tidak ditemukan, biarkan halaman tetap kosong.
-if (lastConversation) {
-    openConversation(lastConversation);
-}
+        // Buka hanya percakapan yang sebelumnya sedang dipilih.
+        // Jika ID tidak ditemukan, biarkan halaman tetap kosong.
+        if (lastConversation) {
+            openConversation(lastConversation);
+        }
 
     } catch (error) {
 
@@ -2589,19 +2608,17 @@ if (historyList) {
 }
 
 
-// Fungsi kirim pesan.
-function send() {
+// Fungsi utama untuk mengirim pesan ke backend TuturIn.
+async function sendMessage(rawMessage) {
 
-    // Ambil pertanyaan sebelum input dikosongkan.
-    const message = input.value.trim();
+    const message = String(rawMessage ?? '').trim();
 
-    // Validasi pesan kosong.
-    if (!message) {
+    if (!message || isSending) {
         return;
     }
 
-    // Simpan pertanyaan untuk pencarian jawaban dummy.
-    const question = message.toLowerCase();
+    isSending = true;
+    sendBtn.disabled = true;
 
     // Tampilkan tampilan percakapan.
     app.classList.add('has-chat');
@@ -2614,6 +2631,7 @@ function send() {
     // Kosongkan input.
     input.value = '';
     fit();
+    sendBtn.disabled = true;
 
     // Tampilkan animasi mengetik.
     const typing = add(
@@ -2621,103 +2639,121 @@ function send() {
         '<span class="dots"><i></i><i></i><i></i></span>'
     );
 
-    // Jalankan proses pencarian jawaban.
-    const timeoutId = setTimeout(async () => {
+    const requestConversationId = isAuthenticated ? conversationId : null;
+    const shouldStartNewGuest = !isAuthenticated && guestNewConversation;
 
-        typingTimeouts.delete(timeoutId);
+    try {
 
-        // Pastikan elemen pesan masih tersedia.
+        const response = await fetch(chatSendUrl, {
+            method: 'POST',
+
+            headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json',
+                'X-CSRF-TOKEN': csrfToken
+            },
+
+            body: JSON.stringify({
+                conversation_id: requestConversationId,
+                message: message,
+                new_conversation: shouldStartNewGuest
+            })
+        });
+
+        let result = null;
+        try {
+            result = await response.json();
+        } catch (_) {
+            result = null;
+        }
+
         if (!typing.isConnected) {
             return;
         }
 
         const bubble = typing.querySelector('.bubble');
-
         if (!bubble) {
             return;
         }
 
-        // Cari jawaban dari database dummy.
-        const matched = cariJawabanDummy(question);
+        if (!response.ok || !result || !result.success) {
+            let errorMessage =
+                (result && result.message) ||
+                'Gagal memproses pertanyaan. Silakan coba lagi.';
 
-        // Tentukan jawaban chatbot.
-        const reply = matched
-            ? matched.answer
-            : `
-                <p>Maaf, saat ini saya belum memiliki pengetahuan untuk pertanyaan tersebut.</p>
-                <p>Silakan coba pertanyaan lain seputar Partuturan dan adat Batak Toba.</p>
-            `;
+            if (response.status === 429) {
+                errorMessage =
+                    'Terlalu banyak pertanyaan dalam waktu singkat. Tunggu sebentar lalu coba lagi.';
+            } else if (response.status === 419) {
+                errorMessage =
+                    'Sesi halaman telah kedaluwarsa. Muat ulang halaman lalu coba lagi.';
+            }
 
-        // Tampilkan jawaban chatbot.
-        bubble.innerHTML = reply;
+            if (result && result.reset_required && !isAuthenticated) {
+                guestNewConversation = false;
+            }
 
-        // Gulir ke pesan terbaru.
+            bubble.innerHTML = `<p class="msg-error">${esc(errorMessage)}</p>`;
+            box.scrollTop = box.scrollHeight;
+            return;
+        }
+
+        if (!isAuthenticated) {
+            guestNewConversation = false;
+        }
+
+        // Tampilkan jawaban dari backend secara aman.
+        bubble.innerHTML = formatAnswerHtml(result.answer);
+
+        // Tampilkan tombol klarifikasi jika backend memintanya.
+        renderClarification(bubble, result.clarification);
+
         box.scrollTop = box.scrollHeight;
 
-        // Simpan riwayat hanya untuk pengguna yang sudah login.
-        if (isAuthenticated) {
+        // Untuk user yang login, perbarui ID percakapan dan daftar riwayat di sidebar.
+        if (isAuthenticated && result.conversation_id) {
+            conversationId = result.conversation_id;
 
-            try {
+            sessionStorage.setItem(
+                activeConversationStorageKey,
+                String(conversationId)
+            );
 
-                const response = await fetch(chatHistoryUrl, {
-                    method: 'POST',
+            await loadChatHistory(false);
+        }
 
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Accept': 'application/json',
-                        'X-CSRF-TOKEN': csrfToken
-                    },
+    } catch (error) {
 
-                    body: JSON.stringify({
-                        conversation_id: conversationId,
-                        message: message,
-                        reply: reply
-                    })
-                });
+        console.error('Gagal mengirim pertanyaan:', error);
 
-                const result = await response.json();
-
-                if (!response.ok) {
-                    throw new Error(
-                        result.message || 'Gagal menyimpan percakapan.'
-                    );
-                }
-
-                // Gunakan ID percakapan untuk pesan berikutnya.
-                conversationId = result.conversation_id;
-
-                // Simpan ID percakapan terakhir.
-                sessionStorage.setItem(
-    activeConversationStorageKey,
-    String(conversationId)
-);
-
-                // Perbarui daftar riwayat tanpa membuka ulang percakapan.
-                await loadChatHistory(false);
-
-            } catch (error) {
-
-                console.error('Gagal menyimpan riwayat:', error);
-
-                toast('Pesan tampil, tetapi riwayat gagal disimpan.');
-
+        if (typing.isConnected) {
+            const bubble = typing.querySelector('.bubble');
+            if (bubble) {
+                bubble.innerHTML =
+                    '<p class="msg-error">Tidak dapat terhubung ke server. Periksa koneksi Anda lalu coba lagi.</p>';
+                box.scrollTop = box.scrollHeight;
             }
         }
 
-    }, 1100);
+    } finally {
 
-    typingTimeouts.add(timeoutId);
+        isSending = false;
+        fit();
+
+    }
+}
+
+
+function send() {
+    sendMessage(input.value);
 }
 
 
 /* ============================================================
-   12. PERCAKAPAN BARU
+   10. PERCAKAPAN BARU
 ============================================================ */
 
 $('#newChat').addEventListener('click', () => {
-
-    // Hentikan semua timeout jawaban sebelumnya.
-    clearTypingTimeouts();
 
     // Hapus seluruh pesan.
     thread.innerHTML = '';
@@ -2725,13 +2761,23 @@ $('#newChat').addEventListener('click', () => {
     // Mulai percakapan baru.
     conversationId = null;
 
-    // Tandai bahwa pengguna sedang berada di percakapan baru.
-    if (isAuthenticated) {
+    if (!isAuthenticated) {
+        guestNewConversation = true;
+        fetch(chatResetUrl, {
+            method: 'POST',
+            headers: {
+                'Accept': 'application/json',
+                'X-CSRF-TOKEN': csrfToken
+            }
+        }).catch(() => {});
+    } else {
         sessionStorage.setItem(
             activeConversationStorageKey,
             'new'
         );
     }
+
+    highlightActiveConversation();
 
     // Kembalikan tampilan awal.
     box.classList.remove('show');
