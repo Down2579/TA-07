@@ -1278,26 +1278,63 @@ ATURAN KEAKURATAN:
         elif topics:
 
             exact = []
+            resolved_topics = []
 
             for topic in topics:
 
+                candidates = eligible_documents(
+                    f"Apa itu {topic}?",
+                    normalized,
+                )
+
                 matches = [
-                    doc for doc in eligible_documents(
-                        f"Apa itu {topic}?",
-                        normalized,
-                    )
+                    doc for doc in candidates
                     if (
                         doc["judul"].casefold()
                         == "pengertian " + topic
                     )
                 ]
 
+                # PT054 memuat definisi Ripe sekaligus
+                # Dongan Saripe dalam satu dokumen.
+                if (
+                    not matches
+                    and topic == "dongan saripe"
+                ):
+                    matches = [
+                        doc for doc in normalized
+                        if (
+                            doc.get("status_verifikasi")
+                            == "terverifikasi"
+                            and doc["judul"].casefold()
+                            == "pengertian ripe"
+                            and re.search(
+                                r"\bdongan\s+saripe\b",
+                                doc.get("isi", ""),
+                                re.IGNORECASE,
+                            )
+                        )
+                    ]
+
                 if len(matches) == 1:
                     exact.append(matches[0])
+                    resolved_topics.append(topic)
 
-            context = self._prepare_context(exact)
+            # Hilangkan dokumen duplikat berdasarkan ID.
+            # Satu dokumen boleh mendukung lebih dari satu istilah.
+            unique_documents = {}
 
-            if len(context) != len(topics):
+            for doc in exact:
+                unique_documents[doc["id"]] = doc
+
+            context = self._prepare_context(
+                list(unique_documents.values())
+            )
+
+            if (
+                len(resolved_topics) != len(topics)
+                or not context
+            ):
                 context = []
 
                 # -----------------------------------------------------

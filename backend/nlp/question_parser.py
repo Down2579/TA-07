@@ -1208,6 +1208,35 @@ Keluarkan hanya JSON sesuai schema.
 
         question = question.strip()
 
+        # Jalur deterministik untuk pertanyaan pengetahuan yang jelas.
+        # Ini mencegah pertanyaan definisi istilah masuk ke KG hanya
+        # karena Qwen salah mengklasifikasikan bentuk kalimatnya.
+        # Pertanyaan pasangan individu tetap diteruskan ke parser/flow KG.
+        hint = routing_hint(question)
+        if hint and hint[0] in {"GENERAL_KNOWLEDGE", "OTHER", "UNCLEAR"}:
+            route, reason = hint
+            question_type = {
+                "GENERAL_KNOWLEDGE": "CONCEPT_EXPLANATION",
+                "OTHER": "OTHER",
+                "UNCLEAR": "UNCLEAR",
+            }[route]
+            extraction = {
+                "intent": route,
+                "ego_name": None,
+                "target_name": None,
+                "ego_reference": "UNKNOWN",
+                "target_reference": "UNKNOWN",
+                "question_type": question_type,
+                "needs_clarification": route == "UNCLEAR",
+                "clarification_reason": reason or "",
+                "context_used": False,
+            }
+            return self._build_result(
+                question=question,
+                extraction=extraction,
+                response={"model": "DETERMINISTIC_ROUTING"},
+            )
+
         try:
 
             # Mengirim pertanyaan sebagai data JSON

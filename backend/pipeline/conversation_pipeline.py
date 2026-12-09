@@ -46,7 +46,10 @@ from graph.entity_resolver import EntityResolver
 
 from knowledge.batak_knowledge import meminta_unsur_dalihan
 from knowledge.claim_grounding import verify_answer, verify_natural_answer
-from knowledge.partuturan_knowledge_base import PartuturanKnowledgeBase
+from knowledge.partuturan_knowledge_base import (
+    PartuturanKnowledgeBase,
+    document_id,
+)
 
 from nlp.evidence_explanation import (
     compose,
@@ -55,7 +58,7 @@ from nlp.evidence_explanation import (
     path_options,
 )
 from nlp.knowledge_response_generator import KnowledgeResponseGenerator
-from nlp.relationship_query_normalizer import definition_topics, reverse_terms
+from nlp.relationship_query_normalizer import definition_topics, reverse_terms, extract_knowledge_topics
 from nlp.response_generator import ResponseGenerator
 from nlp.question_parser import QuestionParser
 
@@ -1620,6 +1623,19 @@ class ConversationPipeline:
 
                 topics = definition_topics(question)
 
+                # Pertanyaan perbandingan sering tidak memakai pola
+                # definisi "Apa itu X dan Y". Ambil setiap istilah yang
+                # benar-benar ditemukan dalam korpus, lalu cari dokumennya
+                # secara terpisah agar kedua sisi perbandingan tersedia.
+                if not topics and re.search(
+                    r"\b(?:perbedaan|beda|bandingkan|dibandingkan)\b",
+                    question,
+                    re.I,
+                ):
+                    detected_topics = extract_knowledge_topics(question)
+                    if len(detected_topics) >= 2:
+                        topics = detected_topics
+
                 if topics:
 
                     documents = {}
@@ -1778,10 +1794,13 @@ class ConversationPipeline:
         # =====================================================
 
         available = {
-            item.get("id")
-            for item in knowledge_results
-            if isinstance(item.get("id"), str)
-        }
+        document_id(item.get("id"))
+        for item in knowledge_results
+        if (
+            isinstance(item, dict)
+            and document_id(item.get("id"))
+        )
+    }
 
         cited = {
             source.get("knowledge_id")
@@ -1865,13 +1884,18 @@ class ConversationPipeline:
         if response_success:
 
             verified = [
-                document
-                for document in knowledge_results
-                if (
-                    document.get("status_verifikasi")
-                    == "terverifikasi"
-                )
-            ]
+            {
+                **document,
+                "id": document_id(document.get("id")),
+            }
+            for document in knowledge_results
+            if (
+                isinstance(document, dict)
+                and document.get("status_verifikasi")
+                == "terverifikasi"
+                and document_id(document.get("id"))
+            )
+        ]
 
             if validation_data.get("mode") == "NATURAL_PARAPHRASE":
 
