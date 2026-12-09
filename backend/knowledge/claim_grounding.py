@@ -615,6 +615,134 @@ def verify_answer(answer, question, docs, ids):
 
     topics = definition_topics(question)
     if topics:
+        # -------------------------------------------------
+        # SHARED DOCUMENT: DUA ISTILAH, SATU SUMBER
+        # -------------------------------------------------
+
+        if len(ids) == 1 and len(topics) == 2:
+
+            key = ids[0]
+
+            matches = [
+                doc for doc in eligible_documents(
+                    f"Apa itu {topics[0]}?",
+                    docs,
+                )
+                if (
+                    doc.get("id") == key
+                    and clean(doc.get("judul")).casefold()
+                    == "pengertian ripe"
+                    and doc.get("status_verifikasi")
+                    == "terverifikasi"
+                )
+            ]
+
+            if len(matches) != 1:
+                return None
+
+            doc = matches[0]
+            content = clean(doc.get("isi")).casefold()
+
+            # Kedua istilah harus benar-benar terdapat
+            # dalam isi dokumen yang sama.
+            if not all(
+                re.search(
+                    r"\b" + re.escape(topic) + r"\b",
+                    content,
+                    re.IGNORECASE,
+                )
+                for topic in topics
+            ):
+                return None
+
+            # Pastikan dokumen yang sama juga relevan
+            # terhadap istilah kedua.
+            second_topic_docs = eligible_documents(
+                f"Apa itu {topics[1]}?",
+                docs,
+            )
+
+            if not any(
+                item.get("id") == key
+                for item in second_topic_docs
+            ):
+                return None
+
+            options = passage_options(
+                f"Apa itu {topics[0]}?",
+                doc,
+            )
+
+            source_lines = options.get("lengkap", [])
+
+            expected = []
+            original = []
+
+            for line in source_lines:
+
+                rendered = natural_sentence(line, doc)
+
+                expected.extend(pieces(rendered))
+                original.extend(pieces(line))
+
+            actual = pieces(answer)
+
+            normalize_sentence = lambda value: (
+                re.sub(
+                    r"[.!?]+$",
+                    "",
+                    clean(value),
+                ).casefold()
+            )
+
+            if (
+                not actual
+                or len(actual) != len(expected)
+                or len(original) != len(actual)
+            ):
+                return None
+
+            if [
+                normalize_sentence(item)
+                for item in actual
+            ] != [
+                normalize_sentence(item)
+                for item in expected
+            ]:
+                return None
+
+            # Jawaban wajib mencakup kedua istilah.
+            answer_lower = clean(answer).casefold()
+
+            if not all(
+                re.search(
+                    r"\b" + re.escape(topic) + r"\b",
+                    answer_lower,
+                    re.IGNORECASE,
+                )
+                for topic in topics
+            ):
+                return None
+
+            claims = []
+
+            for text, quote in zip(actual, original):
+                claims.append({
+                    "text": text,
+                    "quote": quote,
+                    "knowledge_id": key,
+                    "status": "SUPPORTED",
+                })
+
+            return {
+                "valid": True,
+                "reason": "SUPPORTED_SHARED_DOCUMENT_DEFINITIONS",
+                "claims": claims,
+            }
+
+        # -------------------------------------------------
+        # VALIDASI LAMA: DUA DOKUMEN BERBEDA
+        # -------------------------------------------------
         if len(ids) != 2 or len(set(ids)) != 2:
             return None
         claims = []

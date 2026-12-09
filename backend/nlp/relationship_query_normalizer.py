@@ -30,7 +30,17 @@ BATAK_DOMAIN_MARKERS = {
     "umpasa",
     "mangulosi",
 }
-DEFINITION = re.compile(r"^\s*apa\s+(?:itu|makna|arti|pengertian)\s+(.+?)(?:\s+dalam\s+partuturan(?:\s+batak\s+toba)?)?[?!.]*$", re.I)
+DEFINITION = re.compile(
+    r"^\s*(?:"
+    r"apa\s+(?:itu|makna|arti|pengertian|perbedaan|beda)"
+    r"|apa\s+yang\s+dimaksud\s+dengan"
+    r"|jelaskan\s+perbedaan"
+    r")\s+"
+    r"(.+?)"
+    r"(?:\s+dalam\s+partuturan(?:\s+batak\s+toba)?)?"
+    r"[?!.]*$",
+    re.I,
+)
 ASSERTION = re.compile(r"^\s*apakah\s+(.+?)\s+adalah\s+(.+?)\s+dari\s+(.+?)[?!.]*$", re.I)
 
 NAME = r"[^?!,.;:]+?"
@@ -103,21 +113,27 @@ def definition_topics(question):
 
     definition = DEFINITION.fullmatch(question.strip())
 
-    if definition:
-        topics = [
-            topic.strip().casefold()
-            for topic in definition[1].split(" dan ")
-        ]
+    if not definition:
+        return []
 
-        if (
-            len(topics) == 2
-            and len(set(topics)) == 2
-            and all(_is_known_batak_topic(topic) for topic in topics)
-        ):
-            return topics
+    topics = [
+        topic.strip().casefold()
+        for topic in re.split(
+            r"\s+(?:dan|atau)\s+",
+            definition[1],
+            maxsplit=1,
+            flags=re.IGNORECASE,
+        )
+    ]
+
+    if (
+        len(topics) == 2
+        and len(set(topics)) == 2
+        and all(_is_known_batak_topic(topic) for topic in topics)
+    ):
+        return topics
 
     return []
-
 
 EXPLICIT_SINGLE_DEFINITION = re.compile(
     r"^\s*(?:"
@@ -179,6 +195,109 @@ def _is_known_batak_topic(topic):
 
     return bool(kenali_istilah_batak(topic))
 
+
+def extract_knowledge_topics(question: str):
+    """
+    Mengambil istilah pengetahuan yang benar-benar disebut dalam
+    pertanyaan berdasarkan judul korpus dan alias yang sudah ada.
+
+    Fungsi ini hanya membantu jalur RAG mengenali konsep; fungsi ini
+    tidak menentukan atau mengubah hubungan antarindividu.
+    """
+    if not isinstance(question, str) or not question.strip():
+        return []
+
+    from knowledge.batak_knowledge import (
+        ALIAS_PENGETAHUAN,
+        muat_pengetahuan_batak,
+    )
+
+    def normalize(value):
+        value = str(value or "").casefold().replace("-", " ").replace("_", " ")
+        value = re.sub(r"[^\w\s]", " ", value)
+        return re.sub(r"\s+", " ", value).strip()
+
+    text = normalize(question)
+    candidates = {}
+
+    # Istilah dari nama rule dan judul dokumen PT001-PT054.
+    for term in CONCEPTS:
+        normalized = normalize(term)
+        if len(normalized) > 1:
+            candidates.setdefault(normalized, normalized)
+
+    for document in muat_pengetahuan_batak():
+        title = normalize(document.get("judul", ""))
+        if title.startswith("pengertian "):
+            title = title[len("pengertian "):].strip()
+        # Suffix cakupan pada judul bukan bagian dari nama istilah.
+        title = re.sub(r"\s+batak toba$", "", title).strip()
+        for term in re.split(r"\s+(?:atau|/|dan)\s+", title):
+            term = normalize(term)
+            if term and len(term) > 1:
+                candidates.setdefault(term, term)
+
+    # PT054 memuat istilah Dongan Saripe di dalam isi, sedangkan
+    # judul entri menggunakan nama Ripe.
+    candidates.setdefault("dongan saripe", "dongan saripe")
+
+    # Alias frasa memetakan ungkapan alami ke nama entri.
+    for alias, titles in ALIAS_PENGETAHUAN.items():
+        alias_normal = normalize(alias)
+        if len(alias_normal.split()) < 2:
+            continue
+        for title in titles:
+            title_normal = normalize(title)
+            if title_normal.startswith("pengertian "):
+                title_normal = title_normal[len("pengertian "):].strip()
+            title_normal = re.sub(r"\s+batak toba$", "", title_normal).strip()
+            # Jika judul berisi dua nama alternatif, gunakan nama yang
+            # pertama sebagai bentuk pencarian yang stabil.
+            title_normal = re.split(r"\s+atau\s+", title_normal)[0].strip()
+            candidates.setdefault(alias_normal, title_normal)
+
+    # Cocokkan frasa terpanjang terlebih dahulu agar "Anggi Boru"
+    # tidak dihitung sekaligus sebagai "Boru".
+    matches = []
+    for candidate in sorted(candidates, key=lambda value: (-len(value), value)):
+        pattern = r"(?<!\w)" + re.escape(candidate) + r"(?!\w)"
+        for match in re.finditer(pattern, text):
+            if any(match.start() < end and match.end() > start for start, end, _ in matches):
+                continue
+            matches.append((match.start(), match.end(), candidates[candidate]))
+
+    matches.sort(key=lambda item: item[0])
+    topics = []
+    seen = set()
+    for _, _, topic in matches:
+        key = normalize(topic)
+        if key and key not in seen:
+            seen.add(key)
+            topics.append(topic)
+    return topics
+
+
+def _is_personal_relationship_pair(question: str, topics) -> bool:
+    """Jangan mengambil alih pertanyaan hubungan antarindividu ke RAG."""
+    pair = explicit_pair(question)
+    if not pair:
+        return False
+
+    normalized_topics = {re.sub(r"\s+", " ", str(t).casefold().replace("-", " ")).strip() for t in topics}
+    generic_roles = {
+        "ayah", "ibu", "bapak", "mama", "papa", "orang tua",
+        "saudara", "saudara laki laki", "saudara perempuan",
+        "anak", "suami", "istri", "keluarga", "kakek", "nenek",
+    }
+    normalized_pair = [re.sub(r"\s+", " ", str(v).casefold().replace("-", " ")).strip() for v in pair]
+    has_topic = any(value in normalized_topics for value in normalized_pair)
+    if not has_topic:
+        return False
+
+    # Contoh "Bou dengan ayah" adalah pertanyaan konsep.
+    # Nama orang seperti "Ama Very" tetap diserahkan ke jalur KG.
+    return any(value not in normalized_topics and value not in generic_roles for value in normalized_pair)
+
 def routing_hint(question):
     """Return deterministic routing hints for explicit question patterns."""
 
@@ -223,6 +342,59 @@ def routing_hint(question):
                 question_text
             )
     paired = explicit_pair(question_text)
+
+    # 3A. Pengenalan pertanyaan RAG berbasis konsep korpus.
+    # Mendukung variasi seperti "Nantulang itu siapa?",
+    # "Siapa itu Lae?", dan pertanyaan perbandingan dua istilah.
+    detected_topics = extract_knowledge_topics(question_text)
+    compare_question = bool(re.search(
+        r"\b(?:perbedaan|beda|bandingkan|dibandingkan)\b",
+        question_text,
+        re.I,
+    ))
+
+    if _is_personal_relationship_pair(question_text, detected_topics):
+        return "RELATIONSHIP_QUERY", ""
+
+    if (
+        len(detected_topics) >= 2
+        and compare_question
+        and not reverse_slots(question_text)
+    ):
+        return "GENERAL_KNOWLEDGE", ""
+
+    has_knowledge_question_form = bool(
+        re.match(
+            r"^\s*(?:apa|siapa|bagaimana|jelaskan|uraikan|terangkan|sebutkan|mengapa|kenapa|kalau|jika)\b",
+            question_text,
+            re.I,
+        )
+        or re.search(
+            r"\b(?:itu|adalah)\s+(?:siapa|apa)\s*[?!.]*$",
+            question_text,
+            re.I,
+        )
+    )
+
+    has_personal_reference = bool(re.search(
+        r"\b(?:saya|aku|gue|gua|kami|kita)\b",
+        question_text,
+        re.I,
+    ))
+    is_calling_term_question = bool(re.search(
+        r"\b(?:memanggil(?:nya)?|menyebut(?:nya)?)\s+apa\b|"
+        r"\bapa\s+(?:sebutan|panggilan)\s+untuk\b",
+        question_text,
+        re.I,
+    ))
+
+    if (
+        detected_topics
+        and has_knowledge_question_form
+        and not reverse_slots(question_text)
+        and not (has_personal_reference and not is_calling_term_question)
+    ):
+        return "GENERAL_KNOWLEDGE", ""
 
     # 3. Pemeriksaan definisi istilah.
     if definition or explicit_definition_topic:
